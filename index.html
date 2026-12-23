@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartGnome Setup</title>
+<meta name="description" content="Set up your SmartGnome in under a minute.">
+<meta property="og:title" content="SmartGnome Setup">
+<meta property="og:description" content="Set up your SmartGnome in under a minute.">
+<style>
+  :root { --g: #1f8a5b; --ink: #111; --mute: #6b7280; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink); background: #f7f7f5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 20px; text-align: center; overflow-x: hidden;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 22px; letter-spacing: -0.02em; position: absolute; top: 28px; }
+  .logo svg { width: 28px; height: 28px; }
+  .card { width: 100%; max-width: 340px; }
+  .ring { width: 140px; height: 140px; margin: 0 auto 28px; position: relative; }
+  .ring svg { width: 100%; height: 100%; }
+  .pulse { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--g); opacity: 0; animation: pulse 2s infinite; }
+  .pulse:nth-child(2) { animation-delay: 1s; }
+  @keyframes pulse { 0% { transform: scale(.6); opacity: .7 } 100% { transform: scale(1.4); opacity: 0 } }
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; min-height: 30px; }
+  p.sub { color: var(--mute); font-size: 15px; line-height: 1.45; min-height: 44px; }
+  .bar { height: 4px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin: 28px 0 0; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--g); transition: width .6s ease; }
+  .steps { list-style: none; padding: 0; margin: 24px 0 0; text-align: left; font-size: 14px; color: var(--mute); }
+  .steps li { padding: 6px 0; display: flex; gap: 10px; align-items: center; opacity: .35; transition: opacity .3s; }
+  .steps li.on { opacity: 1; color: var(--ink); }
+  .steps li .chk { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #cbd5e1; flex: none; display: grid; place-items: center; font-size: 11px; color: #fff; }
+  .steps li.done .chk { background: var(--g); border-color: var(--g); }
+  button {
+    margin-top: 28px; width: 100%; padding: 16px; border: 0; border-radius: 14px;
+    background: var(--ink); color: #fff; font: inherit; font-size: 17px; font-weight: 600;
+    display: none; cursor: pointer;
+  }
+  button.show { display: block; animation: rise .4s ease; }
+  @keyframes rise { from { transform: translateY(8px); opacity: 0 } }
+  .fine { position: absolute; bottom: 20px; font-size: 11px; color: #9ca3af; }
+  #stage { position: fixed; inset: 0; background: #000; display: none; z-index: 10; }
+  #stage.show { display: block; }
+  #player { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L26 22 H6 Z" fill="#1f8a5b"/><circle cx="16" cy="24" r="6" fill="#111"/></svg>
+    SmartGnome
+  </div>
+
+  <div class="card">
+    <div class="ring">
+      <div class="pulse"></div><div class="pulse"></div>
+      <svg viewBox="0 0 140 140" aria-hidden="true">
+        <circle cx="70" cy="70" r="52" fill="#fff" stroke="#e5e7eb"/>
+        <path d="M70 34 L88 74 H52 Z" fill="#1f8a5b"/>
+        <circle cx="70" cy="86" r="14" fill="#f2c9a8"/>
+        <path d="M56 90 Q70 118 84 90 Z" fill="#fff" stroke="#e5e7eb"/>
+      </svg>
+    </div>
+    <h1 id="title">Searching for your SmartGnome…</h1>
+    <p class="sub" id="sub">Keep your phone within 3 feet of the gnome.</p>
+    <div class="bar"><i id="bar"></i></div>
+    <ul class="steps" id="steps">
+      <li><span class="chk">✓</span>Discovering nearby gnomes</li>
+      <li><span class="chk">✓</span>Pairing via GnomeLink™</li>
+      <li><span class="chk">✓</span>Downloading firmware 4.2.0</li>
+      <li><span class="chk">✓</span>Calibrating hat sensors</li>
+    </ul>
+    <button id="go">🔊 Sound on &amp; meet your gnome</button>
+  </div>
+
+  <div class="fine">© 2026 SmartGnome Inc. · Model GN-0M3D</div>
+
+  <div id="stage"><div id="player"></div></div>
+
+<script>
+  const VIDEO_ID = "6n3pFFPSlW4"; // "youve been gnomed.wmv" (original upload)
+  const $ = id => document.getElementById(id);
+  const lis = [...$("steps").children];
+  const plan = [
+    [900,  0, "Searching for your SmartGnome…", "Keep your phone within 3 feet of the gnome."],
+    [1800, 1, "SmartGnome found", "GN-0M3D · Signal strength: excellent"],
+    [1800, 2, "Pairing…", "Do not let anyone touch the gnome."],
+    [2200, 3, "Updating firmware", "Installing personality pack."],
+    [1600, 4, "Your gnome is ready", "It has a message for you."],
+  ];
+  let t = 0;
+  plan.forEach(([dt, n, h, s]) => {
+    t += dt;
+    setTimeout(() => {
+      $("title").textContent = h; $("sub").textContent = s;
+      $("bar").style.width = (n / 4 * 100) + "%";
+      lis.forEach((li, i) => { li.classList.toggle("on", i <= n); li.classList.toggle("done", i < n); });
+      if (n === 4) { lis.forEach(li => li.classList.add("done")); $("go").classList.add("show"); }
+    }, t);
+  });
+
+  // Preload the YouTube player so playback can start inside the tap (needed for sound on phones).
+  let player, ready = false;
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player("player", {
+      videoId: VIDEO_ID,
+      playerVars: { playsinline: 1, controls: 0, rel: 0, modestbranding: 1 },
+      events: { onReady: () => { ready = true; } },
+    });
+  };
+  const s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(s);
+
+  $("go").addEventListener("click", () => {
+    $("stage").classList.add("show");
+    if (ready) { player.unMute(); player.setVolume(100); player.playVideo(); }
+    // If the phone blocks autoplay, the visible player still lets them tap play.
+  });
+</script>
+</body>
+</html>
